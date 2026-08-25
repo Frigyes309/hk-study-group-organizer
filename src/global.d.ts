@@ -66,12 +66,12 @@ type VectorOptions = {
     masterColors?: { color: string; floor: number; cards: string[] }[];
 };
 
-type Major = 'Vill' | 'Infó' | 'Üzinfó';
+type Major = 'Vill' | 'Infó' | 'Üzinfó' | 'Gazdinfó';
 
 type GenerationType = {
     //Name of this batch, only for display purposes
     name: string;
-    //All courseCodes for this generation, eg.: [I_IMSc1, I_IMSc2, I_IMSc3]
+    //All courseCodes for this generation, eg.: [I_IMSC1, I_IMSC2, I_IMSC3]
     courseCodes: string[];
     //Major for the import
     major: Major;

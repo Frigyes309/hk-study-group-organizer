@@ -1,5 +1,5 @@
-import _ from 'lodash';
 import chalk from 'chalk';
+import _ from 'lodash';
 /**
  * @description Gives a score to a given grouping action, so later we can find the best group arrangement
  * Lot of aspects are random generated, so this needed to get a better accuracy
@@ -8,6 +8,7 @@ import chalk from 'chalk';
  */
 
 export function scoreGroups(groups: StudentVector[][]): number {
+    // console.log('|' + groups[0][0] + '|');
     let inSameRoomButNotGroup = 0;
     groups.forEach((group, id) => {
         const rooms = _.groupBy(group, 'room');
@@ -28,7 +29,7 @@ export function scoreGroups(groups: StudentVector[][]): number {
         inSameRoomButNotGroup +
         standardDeviation(groups.map((group) => group.filter((s) => s.trueDormitory).length)) +
         standardDeviation(groups.map((group) => group.filter((s) => s.gender === 'N').length)) +
-        //In IMSc groups the group count is soo important, because all groups must stay under 20 Persons, and they almost fill this total cap
+        //In IMSC groups the group count is soo important, because all groups must stay under 20 Persons, and they almost fill this total cap
         standardDeviation(groups.map((group) => group.length)) * (isImsc ? 5 : 1)
     );
 }

@@ -74,7 +74,7 @@ export const generationTypes: GenerationType[] = [
     //     groupCount: 1,
     //     allowMultipleGirlRooms: false,
     // },
-    // {
+    // {X
     //     name: 'Bprof General',
     //     courseCodes: ['BPI01'],
     //     major: 'Üzinfó',

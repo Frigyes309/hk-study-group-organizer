@@ -151,16 +151,18 @@ export function importDH(path: string, sheetName: string | undefined = undefined
     }
     //Convert the neptun code to uppercase format
     // @ts-ignore
-    sheet = sheet.map((row) => {
-        return {
-            ...row,
-            neptun: row.neptun.toUpperCase(),
-            gender: row.gender == 'Férfi' ? 'F' : 'N',
-            imsc: row.imsc == 'X',
-            doublePassive: row.doublePassive == 'X',
-            german: row.german == 'X',
-        };
-    });
+    sheet = sheet
+        .filter((row) => row.neptun)
+        .map((row) => {
+            return {
+                ...row,
+                neptun: row.neptun.toUpperCase(),
+                gender: row.gender == 'Férfi' ? 'F' : 'N',
+                imsc: row.imsc == 'X',
+                doublePassive: row.doublePassive == 'X',
+                german: row.german == 'X',
+            };
+        });
     // @ts-ignore
     return sheet;
 }

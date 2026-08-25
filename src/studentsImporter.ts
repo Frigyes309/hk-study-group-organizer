@@ -21,6 +21,8 @@ export function importStudents(
         infoDH.push(...importDH(filePaths.DH, 'Infó')!);
         infoDH.push(...importDH(filePaths.DH, 'Vill')!);
         infoDH.push(...importDH(filePaths.DH, 'Üzinfó')!);
+        infoDH.push(...importDH(filePaths.DH, 'Gazdinfó')!);
+        //TODO GAZDINFO HERE
     } else {
         infoDH = importDH(filePaths.DH, major); //TODO: This major -> excel sheet mapping may needs to be changed
         if (!infoDH) {

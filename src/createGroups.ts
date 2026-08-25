@@ -32,14 +32,20 @@ export class Groups {
         this._coloredStudents = students.filter((s) => s.color !== 'gray');
         this._grayStudents = students.filter((s) => s.color === 'gray');
 
-        /*console.log(chalk.cyan('[Info]: '), `Colored student count: ${this._coloredStudents.length}`);
-        const colorGroups = _.groupBy(this._coloredStudents, 'color');
-        Object.keys(colorGroups).forEach((color) => {
-            console.log(chalk.cyan('[Info]: '), `- ${color} student count: ${colorGroups[color].length}`);
-        });
-        console.log(chalk.cyan('[Info]: '), `Gray student count: ${this._grayStudents.length}`);
-        console.log(chalk.cyan('[Info]: '), ` - Female: ${this._grayStudents.filter((s) => s.gender === 'N').length}`);
-        console.log(chalk.cyan('[Info]: '), ` - Male:   ${this._grayStudents.filter((s) => s.gender === 'F').length}`);*/
+        // console.log(students[1]);
+
+        // console.log(
+        //     ' | ' + this._coloredStudents.length + ' colored students, ' + this._grayStudents.length + ' gray students',
+        // );
+
+        // console.log(chalk.cyan('[Info]: '), `Colored student count: ${this._coloredStudents.length}`);
+        // const colorGroups = _.groupBy(this._coloredStudents, 'color');
+        // Object.keys(colorGroups).forEach((color) => {
+        //     console.log(chalk.cyan('[Info]: '), `- ${color} student count: ${colorGroups[color].length}`);
+        // });
+        // console.log(chalk.cyan('[Info]: '), `Gray student count: ${this._grayStudents.length}`);
+        // console.log(chalk.cyan('[Info]: '), ` - Female: ${this._grayStudents.filter((s) => s.gender === 'N').length}`);
+        // console.log(chalk.cyan('[Info]: '), ` - Male:   ${this._grayStudents.filter((s) => s.gender === 'F').length}`);
 
         const colorGroups = _.groupBy(
             students.filter((s) => s.color !== 'gray' && desiredColors.includes(s.color)).map((s) => s.color),
@@ -82,6 +88,7 @@ export class Groups {
         allowMultipleGirlRooms: boolean;
         desiredColors: (string | undefined)[];
     }): StudentVector[][] {
+        // console.log('\nXXX: ' + config.desiredColors + '\nYYY: ' + config.allowMultipleGirlRooms);
         const startStudent = this.getGroupStartStudents(
             this._coloredStudents.filter((student) => student.trueDormitory),
             config.desiredColors,
@@ -109,16 +116,18 @@ export class Groups {
             //Filter out start students
             .filter((student) => !groups.flat().some((groupS) => groupS!.neptun === student.neptun));
 
-        //If a room is inadequate for a group count this group, if this number goes higher or equal to the group count
-        //we know that this room can't fit any group, by this conditions => Go to the next step
-        let inadequateGroupCount = 0;
+        let isDormitoryPhase = true;
+
         //For every group search the closest student room, and put them into that group
         while (remainingStudents.length !== 0) {
+            const previousRemainingCount = remainingStudents.length;
+
             //Before each group pass shuffle the groups order, this will result better student distribution
             groups = _.shuffle(groups);
 
-            inadequateGroupCount = 0;
             groups.forEach((group) => {
+                if (remainingStudents.length === 0) return;
+
                 const groupCenter = this.getGroupCenter(group);
                 //For the closest calculation first use the colors we have groups for, (This only makes sense if we have more colors than groups)
                 let filteredRemainingStudents = remainingStudents.filter((s) =>
@@ -145,12 +154,6 @@ export class Groups {
                 );
 
                 if (!closestStudent) {
-                    if (remainingStudents.length !== 0) {
-                        // console.log(
-                        //     chalk.red('[Create Groups]: '),
-                        //     'Closest student must exist, there are still remaining students',
-                        // );
-                    }
                     return;
                 }
 
@@ -166,11 +169,7 @@ export class Groups {
                     //But no other group exists with this color's
                     if (groups.flat().filter((s) => s.color === room[0].color).length === 0) {
                         //Still add this room to this group
-                        inadequateGroupCount = 0;
                         group.push(...room);
-                    } else {
-                        //Can't add them because they are in a different floor, and there is a group for them
-                        inadequateGroupCount++;
                     }
                 } else if (
                     this.isFemaleRoom(room) &&
@@ -178,10 +177,7 @@ export class Groups {
                     !config.allowMultipleGirlRooms
                 ) {
                     //Can't add them because this study group already has a female room
-                    inadequateGroupCount++;
-                    //return;
                 } else {
-                    inadequateGroupCount = 0;
                     group.push(...room);
                 }
 
@@ -189,24 +185,30 @@ export class Groups {
                 remainingStudents = remainingStudents.filter(
                     (student) => !groups.flat().some((groupS) => groupS!.neptun === student.neptun),
                 );
-                if (remainingStudents.length === 0) {
-                    //console.log(chalk.green('[Create Groups]:'), ' Successfully grouped dormitory students');
-                    //Make a new batch of remaining students from students who are fakeDorm students
-                    //Basically all remaining colored students
-                    remainingStudents = this._coloredStudents.filter(
+            });
+
+            if (remainingStudents.length === 0 && isDormitoryPhase) {
+                remainingStudents = this._coloredStudents.filter(
+                    (student) => !groups.flat().some((groupS) => groupS!.neptun === student.neptun),
+                );
+                isDormitoryPhase = false;
+            } else if (remainingStudents.length === previousRemainingCount) {
+                if (isDormitoryPhase) {
+                    const allRemainingColored = this._coloredStudents.filter(
                         (student) => !groups.flat().some((groupS) => groupS!.neptun === student.neptun),
                     );
-                    if (remainingStudents.length === 0) {
-                        //console.log(chalk.green('[Create Groups]:'), ' Successfully grouped non dormitory students');
-                        //No students remaining exit the loop
-                        inadequateGroupCount = Infinity;
-                        return;
+                    if (allRemainingColored.length > remainingStudents.length) {
+                        remainingStudents = allRemainingColored;
+                        isDormitoryPhase = false;
+                    } else if (remainingStudents.length > 0) {
+                        this.forceDistributeRemaining(groups, remainingStudents);
+                        remainingStudents = [];
                     }
+                } else if (remainingStudents.length > 0) {
+                    this.forceDistributeRemaining(groups, remainingStudents);
+                    remainingStudents = [];
                 }
-            });
-        }
-        if (remainingStudents.length !== 0) {
-            console.log('HE?');
+            }
         }
 
         //Distribute gray females equally in the study groups
@@ -290,18 +292,25 @@ export class Groups {
      * They will be the starting point of each group
      * //TODO: Document algorithm
      */
+    /**
+     * @description Get groupCount many students, who are the furthest away.
+     * They will be the starting point of each group
+     * //TODO: Document algorithm
+     */
     private getGroupStartStudents(students: StudentVector[], desiredColors: (string | undefined)[]): string[] {
+        const availableDesiredColors = desiredColors.filter((c): c is string => c !== undefined);
+
         students = students
             //Apply the _startStudentsColorFilter, so start students only can be this colored
             .filter((s) => this._startStudentsColorFilter.includes(s.color))
             //Apply the desired colors filter, in this step this is necessary for the first two students generation
-            .filter((s) => desiredColors.includes(s.color));
+            .filter((s) => availableDesiredColors.includes(s.color));
 
         if (students.length < this._groupCount) {
             //If count is not enough do the same color filtering, but with all students
             students = this._coloredStudents
                 //.filter((s) => this._startStudentsColorFilter.includes(s.color))
-                .filter((s) => desiredColors.includes(s.color));
+                .filter((s) => availableDesiredColors.includes(s.color));
         }
 
         if (students.length < this._groupCount) {
@@ -314,8 +323,6 @@ export class Groups {
         }
 
         //Calculate the distances
-        //IMPROVEMENT: We calculate all a-b and b-a, and even a-a distance combinations
-        //             Distance calculations could be reduced to half
         let distances = new Map<string, number>(); //string: Neptun-Neptun, number: Distance
         students.forEach((student1) => {
             students.forEach((student2) => {
@@ -339,54 +346,51 @@ export class Groups {
             .filter((s) => startStudents.includes(s.neptun))
             .map((s) => s.color)
             .forEach((color) => {
-                desiredColors.splice(desiredColors.indexOf(color), 1);
+                const idx = availableDesiredColors.indexOf(color);
+                if (idx !== -1) {
+                    availableDesiredColors.splice(idx, 1);
+                }
             });
-        const GC = this._groupCount;
-        while (startStudents.length !== this._groupCount) {
-            const newStartStudent = _.maxBy(
-                (function () {
-                    const filteredStudents = students.filter((student) => desiredColors.includes(student.color));
-                    const initialFilteredCount = filteredStudents.length;
 
-                    if (initialFilteredCount < GC) {
-                        const additionalStudentsNeeded = GC - initialFilteredCount;
-                        const remainingStudents = students.filter((student) => !desiredColors.includes(student.color));
-                        filteredStudents.push(...remainingStudents.slice(0, additionalStudentsNeeded));
-                        console.log(
-                            `NEPTUN of student who were swapped: ${remainingStudents
-                                .slice(0, additionalStudentsNeeded)
-                                .map((s) => s.neptun)}`,
-                        );
-                    }
-
-                    return filteredStudents.map((student) => {
-                        return _.minBy(
-                            startStudents.map((startStudent) => {
-                                return {
-                                    distance: startStudents.includes(student.neptun)
-                                        ? 0
-                                        : distances.get(student.neptun + '-' + startStudent) ?? Infinity,
-                                    neptun: student.neptun,
-                                    color: student.color,
-                                };
-                            }),
-                            (s) => s.distance,
-                        );
-                    });
-                })(),
-                (s) => (s ? s.distance : 0),
+        while (startStudents.length < this._groupCount) {
+            let candidateStudents = students.filter(
+                (student) => !startStudents.includes(student.neptun) && availableDesiredColors.includes(student.color),
             );
 
-            if (!newStartStudent) {
+            if (candidateStudents.length === 0) {
+                candidateStudents = students.filter((student) => !startStudents.includes(student.neptun));
+            }
+
+            if (candidateStudents.length === 0) {
+                candidateStudents = this._coloredStudents.filter((student) => !startStudents.includes(student.neptun));
+            }
+
+            if (candidateStudents.length === 0) {
                 console.log(
                     chalk.red('[Create Group]:'),
                     `Can't find next group start student for id: ${startStudents.length}`,
                 );
                 break;
             }
-            //Remove from desiredColors
-            desiredColors.splice(desiredColors.indexOf(newStartStudent.color), 1);
-            startStudents.push(newStartStudent.neptun);
+
+            const candidateWithMaxMinDist = _.maxBy(candidateStudents, (candidate) => {
+                const minDistToStart = _.minBy(
+                    startStudents.map((startStudentNeptun) =>
+                        distances.get(candidate.neptun + '-' + startStudentNeptun) ?? Infinity,
+                    ),
+                );
+                return minDistToStart ?? 0;
+            });
+
+            if (!candidateWithMaxMinDist) {
+                break;
+            }
+
+            const colorIdx = availableDesiredColors.indexOf(candidateWithMaxMinDist.color);
+            if (colorIdx !== -1) {
+                availableDesiredColors.splice(colorIdx, 1);
+            }
+            startStudents.push(candidateWithMaxMinDist.neptun);
         }
         return startStudents;
     }
@@ -456,5 +460,28 @@ export class Groups {
     private groupHasFemaleRoom(group: StudentVector[]): boolean {
         const rooms = _.groupBy(group, (student) => Math.floor(student.room / 100) * 100);
         return !!Object.keys(rooms).find((key) => this.isFemaleRoom(rooms[key]));
+    }
+
+    /**
+     * Force distributes remaining students to closest groups ignoring floor/female room constraints
+     * @param groups Current groups
+     * @param remainingStudents Students left to assign
+     * @private
+     */
+    private forceDistributeRemaining(groups: StudentVector[][], remainingStudents: StudentVector[]): void {
+        const roomGroups = _.groupBy(remainingStudents, (s) => s.room);
+        Object.values(roomGroups).forEach((room) => {
+            if (room.length === 0) return;
+            const roomCenter = this.getGroupCenter(room);
+            const closestGroup = _.minBy(groups, (group) => {
+                const groupCenter = this.getGroupCenter(group);
+                return Math.sqrt(
+                    Math.pow(roomCenter.x - groupCenter.x, 2) + Math.pow(roomCenter.y - groupCenter.y, 2),
+                );
+            });
+            if (closestGroup) {
+                closestGroup.push(...room);
+            }
+        });
     }
 }
