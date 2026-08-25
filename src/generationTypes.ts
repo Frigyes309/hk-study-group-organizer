@@ -1,5 +1,5 @@
 export const generationTypes: GenerationType[] = [
-    // {X
+    // {
     //     name: 'Info General',
     //     courseCodes: [
     //         'I01',
@@ -22,24 +22,23 @@ export const generationTypes: GenerationType[] = [
     //         'I18',
     //         'I19',
     //         'I20',
-    //         'I21',
     //     ],
     //     major: 'Infó',
     //     imsc: false,
     //     german: false,
-    //     groupCount: 21,
+    //     groupCount: 20,
     //     allowMultipleGirlRooms: false,
     // },
-    // {X
-    //     name: 'Info IMSC',
-    //     courseCodes: ['I_IMSC_1', 'I_IMSC_2', 'I_IMSC_3'],
-    //     major: 'Infó',
-    //     imsc: true,
-    //     german: false,
-    //     groupCount: 3,
-    //     allowMultipleGirlRooms: true,
-    // },
-    // {X
+    {
+        name: 'Info IMSC',
+        courseCodes: ['I_IMSc1', 'I_IMSc2', 'I_IMSc3'],
+        major: 'Infó',
+        imsc: true,
+        german: false,
+        groupCount: 3,
+        allowMultipleGirlRooms: true,
+    },
+    // {
     //     name: 'Info German',
     //     courseCodes: ['I_NÉMET'],
     //     major: 'Infó',
@@ -48,25 +47,25 @@ export const generationTypes: GenerationType[] = [
     //     groupCount: 1,
     //     allowMultipleGirlRooms: false,
     // },
-    // {X
+    // {
     //     name: 'Vill General',
-    //     courseCodes: ['V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10', 'V11', 'V12'],
+    //     courseCodes: ['V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10'],
     //     major: 'Vill',
     //     imsc: false,
     //     german: false,
-    //     groupCount: 12,
+    //     groupCount: 10,
     //     allowMultipleGirlRooms: true,
     // },
-    // {X
+    // {
     //     name: 'Vill IMSC',
-    //     courseCodes: ['V_IMSC_1', 'V_IMSC_2'],
+    //     courseCodes: ['V_IMSc1', 'V_IMSc2'],
     //     major: 'Vill',
     //     imsc: true,
     //     german: false,
     //     groupCount: 2,
     //     allowMultipleGirlRooms: false,
     // },
-    // {X
+    // {
     //     name: 'Vill German',
     //     courseCodes: ['V_NÉMET'],
     //     major: 'Vill',
@@ -77,20 +76,11 @@ export const generationTypes: GenerationType[] = [
     // },
     // {X
     //     name: 'Bprof General',
-    //     courseCodes: ['BPI01', 'BPI02', 'BPI03'],
+    //     courseCodes: ['BPI01'],
     //     major: 'Üzinfó',
     //     imsc: false,
     //     german: false,
-    //     groupCount: 3,
-    //     allowMultipleGirlRooms: true,
-    // },
-    // {
-    //     name: 'GazdInf General',
-    //     courseCodes: ['GAIN_1', 'GAIN_2', 'GAIN_3', 'GAIN_4', 'GAIN_5'],
-    //     major: 'Gazdinfó',
-    //     imsc: false,
-    //     german: false,
-    //     groupCount: 5,
+    //     groupCount: 1,
     //     allowMultipleGirlRooms: true,
     // },
 ];

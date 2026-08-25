@@ -116,7 +116,7 @@ export function importDormitory(
         return undefined;
     }
     //Convert the neptun code to uppercase format
-    sheet.map((row) => {
+    sheet.slice(0, 256).map((row) => {
         return {
             ...row,
             neptun: row.neptun.toUpperCase(),
@@ -178,16 +178,16 @@ export function importGroupSeniors(path: string, sheetName: string | undefined =
             A: 'courseCode',
             //B: 'day', //Time of the group session
             //C: 'hours',
-            C: 'instructor',
-            D: 'senior1',
-            E: 'senior2',
-            F: 'senior3',
-            G: 'senior4',
-            H: 'color1',
-            I: 'color2',
-            J: 'color3',
-            K: 'color4',
-            L: 'desiredColor',
+            E: 'instructor',
+            F: 'senior1',
+            G: 'senior2',
+            H: 'senior3',
+            I: 'senior4',
+            J: 'color1',
+            K: 'color2',
+            L: 'color3',
+            M: 'color4',
+            B: 'desiredColor',
         },
         sheetName,
     );
