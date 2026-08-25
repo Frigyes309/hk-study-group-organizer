@@ -151,16 +151,18 @@ export function importDH(path: string, sheetName: string | undefined = undefined
     }
     //Convert the neptun code to uppercase format
     // @ts-ignore
-    sheet = sheet.map((row) => {
-        return {
-            ...row,
-            neptun: row.neptun.toUpperCase(),
-            gender: row.gender == 'Férfi' ? 'F' : 'N',
-            imsc: row.imsc == 'X',
-            doublePassive: row.doublePassive == 'X',
-            german: row.german == 'X',
-        };
-    });
+    sheet = sheet
+        .filter((row) => row.neptun)
+        .map((row) => {
+            return {
+                ...row,
+                neptun: row.neptun.toUpperCase(),
+                gender: row.gender == 'Férfi' ? 'F' : 'N',
+                imsc: row.imsc == 'X',
+                doublePassive: row.doublePassive == 'X',
+                german: row.german == 'X',
+            };
+        });
     // @ts-ignore
     return sheet;
 }
@@ -176,16 +178,16 @@ export function importGroupSeniors(path: string, sheetName: string | undefined =
             A: 'courseCode',
             //B: 'day', //Time of the group session
             //C: 'hours',
-            D: 'instructor',
-            G: 'senior1',
-            I: 'senior2',
-            K: 'senior3',
-            M: 'senior4',
+            C: 'instructor',
+            D: 'senior1',
+            E: 'senior2',
+            F: 'senior3',
+            G: 'senior4',
             H: 'color1',
-            J: 'color2',
-            L: 'color3',
-            N: 'color4',
-            O: 'desiredColor',
+            I: 'color2',
+            J: 'color3',
+            K: 'color4',
+            L: 'desiredColor',
         },
         sheetName,
     );

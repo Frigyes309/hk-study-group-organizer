@@ -38,6 +38,7 @@ importStudents(
     },
     'All',
 );
+console.log('dh: ' + Students.instance.getAll().length);
 //const infoGTB = importGTB(path.join(CONFIG.inputDir, 'GTB_Tankörbeosztáshoz.xlsx'));
 //let s = Students.instance.getAll();
 const masterFloorColors = getFloorColors();
@@ -83,6 +84,15 @@ const result: GenerationResult[] = generationTypes.map((generationType) => {
             //TODO: This desired color is duplicate
             groupSeniors.filter((g) => generationType.courseCodes.includes(g.courseCode)).map((a) => a.desiredColor),
         );
+        // console.log(
+        //     'a' +
+        //         generationType.allowMultipleGirlRooms +
+        //         '|' +
+        //         groupSeniors
+        //             .filter((g) => generationType.courseCodes.includes(g.courseCode))
+        //             .map((a) => a.desiredColor) +
+        //         'A',
+        // );
         let groups =
             generationType.groupCount === 1 //No need for complex generation, if we only care about one group
                 ? groupCalculator.createBasicGroups()
@@ -92,6 +102,15 @@ const result: GenerationResult[] = generationTypes.map((generationType) => {
                           .filter((g) => generationType.courseCodes.includes(g.courseCode))
                           .map((a) => a.desiredColor),
                   });
+
+        // console.log(
+        //     '|' +
+        //         groupSeniors
+        //             .filter((g) => generationType.courseCodes.includes(g.courseCode))
+        //             .map((a) => a.desiredColor) +
+        //         '|',
+        // );
+
         const score = scoreGroups(groups);
         if (score < bestScore) {
             bestGroups = groups;
